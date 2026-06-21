@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GasKano — Gas Refilling Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --g:#16a34a;--gb:#15803d;--glight:#f0fdf4;--gborder:#86efac;
+    --b:#1d4ed8;--bb:#1e40af;--blight:#eff6ff;--bborder:#93c5fd;
+    --amber:#d97706;--amberlight:#fefce8;
+    --danger:#dc2626;--dangerlight:#fee2e2;
+    --bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#64748b;
+    --border:#e2e8f0;--border2:#cbd5e1;
+    --radius:10px;--radius-lg:16px;--radius-xl:20px;
+    --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+    --shadow-md:0 4px 16px rgba(0,0,0,.1);
+  }
+  html{scroll-behavior:smooth}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+  h1,h2,h3,h4{font-family:'Sora',sans-serif;line-height:1.2}
+  a{color:inherit;text-decoration:none}
+
+  /* ══ UTILS ══ */
+  .hidden{display:none!important}
+  .flex{display:flex;align-items:center}
+  .gap-1{gap:.5rem}.gap-2{gap:1rem}.gap-3{gap:1.5rem}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+  @media(max-width:680px){.grid2,.grid3,.grid4{grid-template-columns:1fr!important}}
+  .text-muted{color:var(--muted)}
+  .text-green{color:var(--g)}
+  .text-blue{color:var(--b)}
+  .text-amber{color:var(--amber)}
+  .text-danger{color:var(--danger)}
+  .fw-bold{font-weight:700}.fw-black{font-weight:900}
+
+  /* ══ SCREENS ══ */
+  .screen{display:none;min-height:100vh;flex-direction:column}
+  .screen.active{display:flex}
+
+  /* ══ BUTTONS ══ */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 22px;border-radius:var(--radius);border:none;cursor:pointer;font-weight:700;font-size:14px;font-family:'Plus Jakarta Sans',sans-serif;transition:all .18s;white-space:nowrap}
+  .btn:active{transform:scale(.97)}
+  .btn-green{background:var(--g);color:#fff}.btn-green:hover{background:var(--gb)}
+  .btn-blue{background:var(--b);color:#fff}.btn-blue:hover{background:var(--bb)}
+  .btn-danger{background:var(--danger);color:#fff}
+  .btn-wa{background:#25D366;color:#fff}.btn-wa:hover{background:#128C7E}
+  .btn-amber{background:var(--amber);color:#fff}
+  .btn-ghost{background:transparent;border:2px solid rgba(255,255,255,.5);color:#fff}.btn-ghost:hover{background:rgba(255,255,255,.15)}
+  .btn-outline-green{background:transparent;border:2px solid var(--g);color:var(--g)}.btn-outline-green:hover{background:var(--g);color:#fff}
+  .btn-sm{padding:6px 14px;font-size:12px}
+  .btn-lg{padding:14px 32px;font-size:16px}
+  .btn-full{width:100%}
+
+  /* ══ CARDS ══ */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:var(--shadow)}
+  .card-elevated{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-xl);padding:1.5rem;box-shadow:var(--shadow-md)}
+
+  /* ══ BADGES ══ */
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.3px}
+  .badge-green{background:#dcfce7;color:#15803d}
+  .badge-amber{background:#fef9c3;color:#92400e}
+  .badge-red{background:#fee2e2;color:#991b1b}
+  .badge-blue{background:#dbeafe;color:#1e40af}
+  .badge-gray{background:#f1f5f9;color:#64748b}
+
+  /* ══ FORMS ══ */
+  .form-group{margin-bottom:1rem}
+  label{font-weight:700;font-size:12px;color:var(--muted);display:block;margin-bottom:5px;letter-spacing:.3px;text-transform:uppercase}
+  input,select,textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border2);border-radius:var(--radius);font-size:14px;font-family:'Plus Jakarta Sans',sans-serif;background:#fff;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+  input::placeholder{color:#94a3b8}
+  select{cursor:pointer}
+
+  /* ══ TABLE ══ */
+  table{width:100%;border-collapse:collapse}
+  thead th{text-align:left;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:2px solid var(--border);white-space:nowrap}
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:13px}
+  tbody tr:hover td{background:#f8fafc}
+  tbody tr:last-child td{border-bottom:none}
+
+  /* ══════════════════════════════
+       LOGIN SCREEN
+  ══════════════════════════════ */
+  #loginScreen{background:linear-gradient(135deg,#f0fdf4 0%,#dbeafe 50%,#fef9c3 100%);justify-content:center;align-items:center;padding:2rem 1rem}
+  .login-wrap{width:100%;max-width:420px}
+  .login-card{background:#fff;border-radius:24px;padding:2.5rem 2rem;box-shadow:0 20px 60px rgba(0,0,0,.12);border:1px solid var(--border)}
+  .login-brand{text-align:center;margin-bottom:2rem}
+  .login-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--g),var(--gb));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 1rem;box-shadow:0 8px 24px rgba(22,163,74,.3)}
+  .login-brand h1{font-size:26px;font-weight:900;color:var(--text)}
+  .login-brand p{color:var(--muted);font-size:13px;margin-top:.25rem}
+  .error-msg{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:10px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:1rem;display:none;font-weight:600}
+  .cred-hint{background:linear-gradient(135deg,var(--glight),#dbeafe);border:1px solid var(--gborder);border-radius:var(--radius);padding:12px 16px;font-size:12px;color:#15803d;margin-top:1rem}
+  .cred-hint strong{display:block;margin-bottom:4px;font-size:13px}
+  .cred-row{display:flex;gap:1rem;margin-top:4px}
+  .cred-item{background:rgba(255,255,255,.7);border:1px solid var(--gborder);border-radius:6px;padding:4px 10px;font-family:monospace;font-size:12px;color:#166534;font-weight:700}
+
+  /* ══════════════════════════════
+       CUSTOMER WEBSITE
+  ══════════════════════════════ */
+  /* Navbar */
+  .site-nav{background:#fff;border-bottom:1px solid var(--border);padding:0 1.5rem;height:64px;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:100;box-shadow:0 1px 0 var(--border)}
+  .site-logo{font-family:'Sora',sans-serif;font-weight:900;font-size:20px;color:var(--g);display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .site-logo span{background:linear-gradient(135deg,var(--g),#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .nav-links{display:flex;gap:2px;flex:1;margin-left:1.5rem;overflow-x:auto}
+  .nav-link{padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted);border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;white-space:nowrap;transition:all .15s}
+  .nav-link:hover{background:var(--glight);color:var(--g)}
+  .nav-link.active{background:var(--glight);color:var(--g)}
+  .nav-actions{display:flex;gap:.5rem;flex-shrink:0}
+
+  /* Hero */
+  .hero{background:linear-gradient(135deg,#166534 0%,#15803d 40%,#16a34a 70%,#22c55e 100%);color:#fff;padding:4rem 1.5rem 3.5rem;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;background:rgba(255,255,255,.05);border-radius:50%;pointer-events:none}
+  .hero::after{content:'';position:absolute;bottom:-80px;left:-40px;width:250px;height:250px;background:rgba(255,255,255,.04);border-radius:50%;pointer-events:none}
+  .hero-inner{max-width:720px;margin:0 auto;text-align:center;position:relative;z-index:1}
+  .hero-emoji{font-size:56px;margin-bottom:1rem;filter:drop-shadow(0 4px 12px rgba(0,0,0,.2))}
+  .hero h1{font-size:clamp(24px,5vw,42px);font-weight:900;margin-bottom:.75rem;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .hero p{font-size:16px;opacity:.9;margin-bottom:2rem}
+  .hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+  .btn-hero-primary{background:#fff;color:var(--g);font-weight:800;padding:14px 32px;border-radius:12px;border:none;cursor:pointer;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.15);transition:all .2s}
+  .btn-hero-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .btn-hero-wa{background:#25D366;color:#fff;font-weight:800;padding:14px 32px;border-radius:12px;border:none;cursor:pointer;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 4px 16px rgba(37,211,102,.3);transition:all .2s}
+  .btn-hero-wa:hover{background:#128C7E;transform:translateY(-2px)}
+  .hero-badges{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+  .hero-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600}
+
+  /* Section */
+  .section{padding:2rem 1.5rem}
+  .section-inner{max-width:960px;margin:0 auto}
+  .section-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:.25rem;display:flex;align-items:center;gap:10px}
+  .section-subtitle{color:var(--muted);font-size:13px;margin-bottom:1.5rem}
+
+  /* Price cards */
+  .price-card{background:#fff;border:2px solid var(--border);border-radius:var(--radius-xl);padding:1.5rem;text-align:center;position:relative;transition:all .2s;cursor:default}
+  .price-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+  .price-card.featured{border-color:var(--g);box-shadow:0 0 0 4px rgba(22,163,74,.08)}
+  .price-card .cylinder-icon{font-size:40px;margin-bottom:.75rem}
+  .price-card .size-label{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:.25rem}
+  .price-card .amount{font-size:32px;font-weight:900;line-height:1}
+  .price-card .per-kg{font-size:12px;color:var(--muted);margin-top:.25rem}
+  .price-popular{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:3px 14px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+
+  /* Total calc box */
+  .calc-box{background:linear-gradient(135deg,var(--glight),#dbeafe);border:2px solid var(--g);border-radius:var(--radius-xl);padding:1.5rem;text-align:center}
+  .calc-total{font-size:36px;font-weight:900;color:var(--g)}
+  .calc-breakdown{font-size:13px;color:var(--muted);margin-top:.25rem}
+
+  /* Service options */
+  .service-card{background:#fff;border:2px solid var(--border);border-radius:var(--radius-xl);padding:1.5rem;transition:all .2s;cursor:pointer}
+  .service-card:hover{border-color:var(--g);box-shadow:0 0 0 4px rgba(22,163,74,.06)}
+  .service-icon{font-size:36px;margin-bottom:.75rem}
+  .service-card h3{font-size:16px;font-weight:800;margin-bottom:.25rem}
+  .service-fee{display:inline-block;margin-top:.75rem;font-weight:800}
+
+  /* Safety tips */
+  .safety-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;display:flex;gap:1rem;align-items:flex-start;transition:box-shadow .2s}
+  .safety-card:hover{box-shadow:var(--shadow-md)}
+  .safety-icon{width:48px;height:48px;border-radius:12px;background:var(--glight);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+  .safety-card h3{font-size:15px;font-weight:800;margin-bottom:.25rem}
+  .safety-card p{font-size:13px;color:var(--muted)}
+
+  /* WhatsApp CTA */
+  .wa-cta{background:linear-gradient(135deg,#064e3b,#065f46,#047857);color:#fff;border-radius:var(--radius-xl);padding:2.5rem 1.5rem;text-align:center}
+  .wa-cta h2{font-size:24px;font-weight:900;margin-bottom:.5rem}
+  .wa-cta p{opacity:.85;margin-bottom:1.5rem}
+  .wa-big-btn{background:#25D366;color:#fff;font-weight:800;padding:16px 40px;border-radius:14px;border:none;cursor:pointer;font-size:17px;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 6px 20px rgba(37,211,102,.35);transition:all .2s;display:inline-flex;align-items:center;gap:10px}
+  .wa-big-btn:hover{background:#128C7E;transform:translateY(-2px);box-shadow:0 10px 28px rgba(37,211,102,.4)}
+
+  /* Area pills */
+  .area-pill{display:inline-flex;align-items:center;gap:6px;background:#dbeafe;color:#1e40af;padding:8px 16px;border-radius:30px;font-weight:700;font-size:13px;margin:4px}
+
+  /* Contact */
+  .contact-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+  .contact-item:last-child{border-bottom:none}
+  .contact-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+
+  /* Footer */
+  .site-footer{background:var(--text);color:#94a3b8;padding:1.5rem;text-align:center;font-size:12px;margin-top:auto}
+  .site-footer strong{color:#fff}
+
+  /* ══════════════════════════════
+       ADMIN SCREEN
+  ══════════════════════════════ */
+  #adminScreen{flex-direction:row}
+  .sidebar{width:240px;background:#fff;border-right:1px solid var(--border);height:100vh;position:fixed;left:0;top:0;display:flex;flex-direction:column;z-index:200;overflow-y:auto}
+  .sb-logo{padding:1.25rem 1.25rem 1rem;border-bottom:1px solid var(--border)}
+  .sb-logo-inner{display:flex;align-items:center;gap:10px}
+  .sb-logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--g),#22c55e);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .sb-logo h2{font-family:'Sora',sans-serif;font-size:15px;font-weight:900;color:var(--text)}
+  .sb-logo p{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .sb-nav{flex:1;padding:.75rem .75rem}
+  .sb-section{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:.5rem .5rem .25rem;margin-top:.25rem}
+  .sb-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--muted);border:none;background:transparent;width:100%;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;text-align:left;transition:all .15s;margin-bottom:2px}
+  .sb-item:hover{background:var(--glight);color:var(--g)}
+  .sb-item.active{background:var(--g);color:#fff}
+  .sb-item .sb-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+  .sb-badge{background:var(--danger);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:800;margin-left:auto}
+  .sb-bottom{padding:.75rem;border-top:1px solid var(--border)}
+  .sb-user{display:flex;align-items:center;gap:10px;padding:.75rem;background:var(--glight);border-radius:10px;margin-bottom:.5rem}
+  .sb-avatar{width:36px;height:36px;border-radius:10px;background:var(--g);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0}
+  .sb-user-info p{font-size:13px;font-weight:700;color:var(--text)}
+  .sb-user-info span{font-size:11px;color:var(--muted)}
+
+  /* Admin main */
+  .admin-main{margin-left:240px;flex:1;min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+  .admin-topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .topbar-title{font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:var(--text)}
+  .topbar-right{display:flex;align-items:center;gap:.75rem}
+  .live-dot{display:flex;align-items:center;gap:6px;background:#f0fdf4;border:1px solid var(--gborder);padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;color:var(--g)}
+  .live-dot::before{content:'';width:7px;height:7px;background:var(--g);border-radius:50%;animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .notif-btn{width:38px;height:38px;border-radius:10px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;position:relative}
+  .notif-dot{position:absolute;top:8px;right:8px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:2px solid #fff}
+  .admin-content{padding:1.5rem;flex:1}
+  .admin-page{display:none}
+  .admin-page.active{display:block}
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem}
+  .page-header h2{font-family:'Sora',sans-serif;font-size:20px;font-weight:800}
+  .page-header p{font-size:13px;color:var(--muted);margin-top:2px}
+
+  /* Stat cards */
+  .stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:var(--shadow)}
+  .stat-icon-wrap{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:1rem}
+  .stat-number{font-family:'Sora',sans-serif;font-size:30px;font-weight:900;line-height:1;color:var(--text)}
+  .stat-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-top:4px}
+  .stat-delta{font-size:12px;font-weight:700;margin-top:6px;display:flex;align-items:center;gap:3px}
+
+  /* Filter bar */
+  .filter-bar{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-bottom:1.25rem}
+  .filter-bar input,.filter-bar select{max-width:200px}
+
+  /* Price editor */
+  .price-editor-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-xl);padding:1.5rem;box-shadow:var(--shadow)}
+  .price-preview{background:var(--bg);border-radius:var(--radius-lg);padding:1.25rem;text-align:center;border:2px dashed var(--border2)}
+  .price-preview .val{font-size:28px;font-weight:900;margin-top:.25rem}
+
+  /* Order status select */
+  .status-select{border:none;background:transparent;font-weight:700;font-size:12px;cursor:pointer;padding:3px 6px;border-radius:6px}
+
+  @media(max-width:768px){
+    .sidebar{transform:translateX(-100%);transition:transform .3s}
+    .sidebar.open{transform:translateX(0)}
+    .admin-main{margin-left:0}
+    .nav-links{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-icon">⛽</div>
+        <h1>GasKano Admin</h1>
+        <p>Shiga zuwa tsarin sarrafa kasuwanci</p>
+      </div>
+      <div class="error-msg" id="errMsg">❌ Username ko password ba daidai ba ne!</div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="Shigar da username..." autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Shigar da password..." autocomplete="current-password"/>
+      </div>
+      <button class="btn btn-green btn-full btn-lg" onclick="doLogin()">🔐 Shiga Admin Panel</button>
+      <button class="btn btn-outline-green btn-full" style="margin-top:.75rem" onclick="showScreen('siteScreen')">🌐 Duba Shafin Customers</button>
+      <div class="cred-hint">
+        <strong>🔑 Login Details (Demo)</strong>
+        <div class="cred-row">
+          <span class="cred-item">admin</span>
+          <span style="color:#15803d;align-self:center">↔</span>
+          <span class="cred-item">gasKano2024!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CUSTOMER WEBSITE SCREEN
+══════════════════════════════════════ -->
+<div id="siteScreen" class="screen">
+
+  <!-- NAVBAR -->
+  <nav class="site-nav">
+    <div class="site-logo">⛽ <span>GasKano</span></div>
+    <div class="nav-links">
+      <button class="nav-link active" onclick="showSitePage('home',this)">Gida</button>
+      <button class="nav-link" onclick="showSitePage('booking',this)">Yi Umarni</button>
+      <button class="nav-link" onclick="showSitePage('prices',this)">Farashi</button>
+      <button class="nav-link" onclick="showSitePage('safety',this)">Aminci</button>
+      <button class="nav-link" onclick="showSitePage('about',this)">Game da Mu</button>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-wa btn-sm" onclick="openWhatsApp()">💬 WhatsApp</button>
+      <button class="btn btn-green btn-sm" onclick="showScreen('adminScreen')">⚙️ Admin</button>
+    </div>
+  </nav>
+
+  <!-- HOME PAGE -->
+  <div id="sHome" class="site-page" style="display:block">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="hero-emoji">⛽</div>
+        <h1>Gas mai sauri & aminci<br/>kusa da kai!</h1>
+        <p>届zon gida ko zo station — mun yi maka sauƙi</p>
+        <div class="hero-btns">
+          <button class="btn-hero-primary" onclick="showSitePage('booking',null)">📋 Yi Umarni Yanzu</button>
+          <button class="btn-hero-wa" onclick="openWhatsApp()">💬 WhatsApp Order</button>
+        </div>
+        <div class="hero-badges">
+          <span class="hero-badge">⚡ 1-2 Hours Delivery</span>
+          <span class="hero-badge">✅ Certified & Safe</span>
+          <span class="hero-badge">📍 Kano Wide</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Prices -->
+    <div class="section" style="background:#fff">
+      <div class="section-inner">
+        <div class="section-title">💰 Farashin Gas na Yau</div>
+        <div class="section-subtitle">Farashi yana sabunta kai tsaye daga admin</div>
+        <div class="grid3">
+          <div class="price-card">
+            <div class="cylinder-icon">🔵</div>
+            <div class="size-label">3kg Cylinder</div>
+            <div class="amount text-green" id="homeP3">₦3,600</div>
+            <div class="per-kg">₦1,200 / kg</div>
+          </div>
+          <div class="price-card featured">
+            <div class="price-popular">⭐ Mafi Siyarwa</div>
+            <div class="cylinder-icon">🟡</div>
+            <div class="size-label">6kg Cylinder</div>
+            <div class="amount text-green" id="homeP6">₦7,200</div>
+            <div class="per-kg">₦1,200 / kg</div>
+          </div>
+          <div class="price-card">
+            <div class="cylinder-icon">🟠</div>
+            <div class="size-label">12.5kg Cylinder</div>
+            <div class="amount text-amber" id="homeP12">₦15,000</div>
+            <div class="per-kg">₦1,200 / kg</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Services -->
+    <div class="section">
+      <div class="section-inner">
+        <div class="section-title">🚚 Irin Sabisinmu</div>
+        <div class="section-subtitle">Zaɓa abin da ya dace da kai</div>
+        <div class="grid2">
+          <div class="service-card">
+            <div class="service-icon">🚛</div>
+            <h3>届zon Gida</h3>
+            <p class="text-muted" style="font-size:13px">Za mu kawo gas gidanka — cikin sa'a 1 zuwa 2 mafi yawa</p>
+            <div class="service-fee text-danger">+ ₦500 kudin届zon</div>
+          </div>
+          <div class="service-card">
+            <div class="service-icon">🏪</div>
+            <h3>Zo Station</h3>
+            <p class="text-muted" style="font-size:13px">Zo kai tsaye a ofishinmu — ba a ƙara komai</p>
+            <div class="service-fee text-green">✅ Kyauta — babu kari</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Areas -->
+    <div class="section" style="background:#fff">
+      <div class="section-inner">
+        <div class="section-title">📍 Unguwannin da Muke Kai</div>
+        <div class="section-subtitle">Muna aiki a wadannan wurare a Kano</div>
+        <div id="areasDisplay">
+          <span class="area-pill">📍 Hotoro</span>
+          <span class="area-pill">📍 Sabon Gari</span>
+          <span class="area-pill">📍 Tarauni</span>
+          <span class="area-pill">📍 Rijiyar Zaki</span>
+          <span class="area-pill">📍 Gwagwarwa</span>
+          <span class="area-pill">📍 Yankaba</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- WhatsApp CTA -->
+    <div class="section">
+      <div class="section-inner">
+        <div class="wa-cta">
+          <h2>💬 Yi Umarni Yanzu ta WhatsApp</h2>
+          <p>Sauki da sauri — click daya, mun karba!</p>
+          <button class="wa-big-btn" onclick="openWhatsApp()">
+            <span>📱</span> Open WhatsApp Chat
+          </button>
+          <div style="margin-top:1rem;opacity:.7;font-size:12px">Ana amsa cikin dakika — 7am zuwa 10pm</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKING PAGE -->
+  <div id="sBooking" class="site-page" style="display:none;padding:2rem 1.5rem">
+    <div style="max-width:620px;margin:0 auto">
+      <h2 style="font-size:24px;font-weight:900;margin-bottom:.25rem">📋 Yi Umarni</h2>
+      <p class="text-muted" style="margin-bottom:1.5rem;font-size:13px">Cika form ɗin nan — za mu kira ka cikin ɗan lokaci</p>
+      <div class="card-elevated">
+        <div class="grid2">
+          <div class="form-group">
+            <label>Suna Cikakke</label>
+            <input type="text" id="bName" placeholder="Misali: Musa Abubakar"/>
+          </div>
+          <div class="form-group">
+            <label>Lambar Waya</label>
+            <input type="tel" id="bPhone" placeholder="08012345678"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Adireshi (Unguwa)</label>
+          <select id="bLocation">
+            <option value="">-- Zaɓa Unguwa --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Bayani ƙarin wuri (zaɓi)</label>
+          <input type="text" id="bAddress" placeholder="Misali: Kusa da masallaci, gida mai shinge ja"/>
+        </div>
+        <div class="grid2">
+          <div class="form-group">
+            <label>Girman Cylinder</label>
+            <select id="bSize" onchange="calcBookingPrice()">
+              <option value="3">3kg</option>
+              <option value="6">6kg</option>
+              <option value="12.5" selected>12.5kg</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Irin Sabis</label>
+            <select id="bService" onchange="calcBookingPrice()">
+              <option value="delivery">🚛 届zon Gida (+₦500)</option>
+              <option value="pickup">🏪 Zo Station (Kyauta)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Hanyar Biyan Kuɗi</label>
+          <select id="bPayment">
+            <option>💵 Biya da Isowa (Pay on Delivery)</option>
+            <option>🏦 Canja zuwa Banki</option>
+            <option>💳 Paystack (Online Card/Transfer)</option>
+          </select>
+        </div>
+        <div class="calc-box" style="margin-bottom:1.25rem">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:.25rem">Jimlar Biyan</div>
+          <div class="calc-total" id="bTotal">₦15,500</div>
+          <div class="calc-breakdown" id="bBreak">12.5kg × ₦1,200 = ₦15,000 + ₦500 届zon</div>
+        </div>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <button class="btn btn-green" style="flex:1" onclick="submitOrder()">✅ Tabbatar da Umarni</button>
+          <button class="btn btn-wa" onclick="openWhatsApp()">💬 WhatsApp</button>
+        </div>
+        <div style="background:#fef9c3;border:1px solid #fde047;border-radius:var(--radius);padding:10px 14px;margin-top:1rem;font-size:12px;color:#92400e;font-weight:600">
+          ⏰ Za mu kira ka cikin minti 15 bayan umarni
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICES PAGE -->
+  <div id="sPrices" class="site-page" style="display:none;padding:2rem 1.5rem">
+    <div style="max-width:720px;margin:0 auto">
+      <h2 style="font-size:24px;font-weight:900;margin-bottom:.25rem">💰 Farashin Gas</h2>
+      <p class="text-muted" style="margin-bottom:1.5rem;font-size:13px">Farashin yau — ana sabuntawa kowace rana</p>
+      <div class="grid3" style="margin-bottom:1.5rem">
+        <div class="price-card"><div class="cylinder-icon">🔵</div><div class="size-label">3kg Cylinder</div><div class="amount text-green" id="pP3">₦3,600</div><div class="per-kg" id="pPer3">₦1,200/kg</div></div>
+        <div class="price-card featured"><div class="price-popular">⭐ Mafi Siyarwa</div><div class="cylinder-icon">🟡</div><div class="size-label">6kg Cylinder</div><div class="amount text-green" id="pP6">₦7,200</div><div class="per-kg" id="pPer6">₦1,200/kg</div></div>
+        <div class="price-card"><div class="cylinder-icon">🟠</div><div class="size-label">12.5kg Cylinder</div><div class="amount text-amber" id="pP12">₦15,000</div><div class="per-kg" id="pPer12">₦1,200/kg</div></div>
+      </div>
+      <div class="card" style="background:#fefce8;border-color:#fde047">
+        <div style="font-weight:800;color:#92400e;margin-bottom:.5rem">📦 Karin Farashi</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #fde047">
+          <span style="font-weight:600;color:#78350f">届zon Gida</span>
+          <span style="font-weight:800;color:var(--danger)" id="pDelivFee">+ ₦500</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0">
+          <span style="font-weight:600;color:#78350f">Zo Station</span>
+          <span style="font-weight:800;color:var(--g)">✅ Kyauta</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAFETY PAGE -->
+  <div id="sSafety" class="site-page" style="display:none;padding:2rem 1.5rem">
+    <div style="max-width:720px;margin:0 auto">
+      <h2 style="font-size:24px;font-weight:900;margin-bottom:.25rem">🛡️ Tsaro & Aminci</h2>
+      <p class="text-muted" style="margin-bottom:1.5rem;font-size:13px">Karanta wannan don lafiyar ka da iyalinka</p>
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div class="safety-card">
+          <div class="safety-icon">🔍</div>
+          <div>
+            <h3>Yadda Ake Gano Gas Leak</h3>
+            <p>Idan ka ji warin gas mai ƙarfi (kamar ƙwai da ya lalace), fita gidan nan da nan. Kada ka kunna fitila, wuta, ko motar. Bude taga da kofa duka. Kira mai siyar maka gas ko 'yan sanda.</p>
+          </div>
+        </div>
+        <div class="safety-card">
+          <div class="safety-icon">🪣</div>
+          <div>
+            <h3>Yadda Ake Riƙe Cylinder Lafiya</h3>
+            <p>Ajiye cylinder a tsaye koyaushe — kar a aje a kwance. Kar a ajiye kusa da wuta ko rana mai ƙarfi. Duba hose (bututu) da regulator a koyaushe kafin kunna gas. Idan hose ya tsufa, maye gurbin shi.</p>
+          </div>
+        </div>
+        <div class="safety-card">
+          <div class="safety-icon">✅</div>
+          <div>
+            <h3>Hanyarmu ta Cika Gas — An Tabbatar</h3>
+            <p>Muna amfani da na'ura da gwamnatin Najeriya ta amince da ita. Kowane cylinder ana gwada shi da nauyi daidai kafin a kawo maka. Muna bin ka'idar DPR ta Nigeria.</p>
+          </div>
+        </div>
+        <div class="safety-card">
+          <div class="safety-icon">🚨</div>
+          <div>
+            <h3>Lambar Gaggawa</h3>
+            <p>Idan akwai wata matsala da gas — kira mu nan da nan. Muna da ƙungiyar gaggawa a shirye. Kada ka yi haka kai kaɗai!</p>
+            <button class="btn btn-danger btn-sm" style="margin-top:.75rem" onclick="openWhatsApp()">📞 Kira Gaggawa</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT PAGE -->
+  <div id="sAbout" class="site-page" style="display:none;padding:2rem 1.5rem">
+    <div style="max-width:720px;margin:0 auto">
+      <h2 style="font-size:24px;font-weight:900;margin-bottom:.25rem">ℹ️ Game da Mu</h2>
+      <p class="text-muted" style="margin-bottom:1.5rem;font-size:13px">Mu ne mafi aminci a Kano</p>
+      <div class="card-elevated" style="text-align:center;margin-bottom:1.5rem">
+        <div style="font-size:56px;margin-bottom:1rem">⛽</div>
+        <h2 style="font-size:26px;font-weight:900;color:var(--g)">GasKano Plant</h2>
+        <p class="text-muted" style="margin:.25rem 0 1.5rem">Hotoro, Kano State, Nigeria</p>
+        <div class="grid3">
+          <div><div style="font-size:28px;font-weight:900;color:var(--g)">5+</div><div class="text-muted" style="font-size:12px;font-weight:700">Shekarun Aiki</div></div>
+          <div><div style="font-size:28px;font-weight:900;color:var(--b)">500+</div><div class="text-muted" style="font-size:12px;font-weight:700">Abokan Cinikin</div></div>
+          <div><div style="font-size:28px;font-weight:900;color:var(--amber)">4+</div><div class="text-muted" style="font-size:12px;font-weight:700">Unguwanni</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px;font-weight:800;margin-bottom:1rem">📞 Tuntuɓe Mu</h3>
+        <div class="contact-item">
+          <div class="contact-icon" style="background:#dbeafe;font-size:20px">📞</div>
+          <div><div style="font-weight:700;color:var(--b)">08012345678</div><div class="text-muted" style="font-size:12px">Kira kai tsaye</div></div>
+          <a href="tel:08012345678" class="btn btn-blue btn-sm" style="margin-left:auto">Kira</a>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon" style="background:#dcfce7;font-size:20px">💬</div>
+          <div><div style="font-weight:700;color:#15803d">WhatsApp</div><div class="text-muted" style="font-size:12px">Ana amsa cikin dakika</div></div>
+          <button class="btn btn-wa btn-sm" style="margin-left:auto" onclick="openWhatsApp()">Chat</button>
+        </div>
+        <div class="contact-item" style="border-bottom:none">
+          <div class="contact-icon" style="background:#fef9c3;font-size:20px">📍</div>
+          <div><div style="font-weight:700;color:#92400e">Hotoro, Kano</div><div class="text-muted" style="font-size:12px">Kusa da babban hanya</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="site-footer">
+    <strong>GasKano Plant</strong> — Kano, Nigeria &nbsp;|&nbsp; © 2024 All Rights Reserved
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ADMIN SCREEN
+══════════════════════════════════════ -->
+<div id="adminScreen" class="screen">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-inner">
+        <div class="sb-logo-icon">⛽</div>
+        <div>
+          <div style="font-family:'Sora',sans-serif;font-size:15px;font-weight:900;color:var(--text)">GasKano</div>
+          <div style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px">Admin Panel</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Babban Menu</div>
+      <button class="sb-item active" onclick="showAdminPage('dashboard',this)"><span class="sb-icon">📊</span>Dashboard</button>
+      <button class="sb-item" onclick="showAdminPage('orders',this)"><span class="sb-icon">📋</span>Umarnoni<span class="sb-badge" id="pendingBadge">3</span></button>
+      <button class="sb-item" onclick="showAdminPage('customers',this)"><span class="sb-icon">👥</span>Abokan Cinikin</button>
+      <div class="sb-section" style="margin-top:.5rem">Sarrafa</div>
+      <button class="sb-item" onclick="showAdminPage('prices',this)"><span class="sb-icon">💰</span>Saita Farashi</button>
+      <button class="sb-item" onclick="showAdminPage('areas',this)"><span class="sb-icon">📍</span>Unguwanni</button>
+      <button class="sb-item" onclick="showAdminPage('emergency',this)"><span class="sb-icon">🆘</span>Gaggawa<span class="sb-badge">2</span></button>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar">A</div>
+        <div class="sb-user-info"><p>Admin</p><span>gasKano2024!</span></div>
+      </div>
+      <button class="sb-item" onclick="showScreen('siteScreen')"><span class="sb-icon">🌐</span>Duba Shafin</button>
+      <button class="sb-item" onclick="doLogout()" style="color:var(--danger)"><span class="sb-icon">🚪</span>Fita / Logout</button>
+    </div>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <div class="topbar-title" id="adminPageTitle">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="live-dot">Live</div>
+        <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- ── DASHBOARD ── -->
+      <div id="adminDashboard" class="admin-page active">
+        <div class="grid4" style="margin-bottom:1.5rem">
+          <div class="stat-card">
+            <div class="stat-icon-wrap" style="background:#dcfce7">📋</div>
+            <div class="stat-number">47</div>
+            <div class="stat-label">Umarnoni Yau</div>
+            <div class="stat-delta text-green">↑ +12% yau</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon-wrap" style="background:#dbeafe">💰</div>
+            <div class="stat-number">₦284K</div>
+            <div class="stat-label">Kuɗin Yau</div>
+            <div class="stat-delta text-green">↑ +8% yau</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon-wrap" style="background:#fef9c3">⏳</div>
+            <div class="stat-number" id="pendingCount">3</div>
+            <div class="stat-label">Ana Jira届zon</div>
+            <div class="stat-delta text-amber">⚡ Bukatar kulawa</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon-wrap" style="background:#fee2e2">🆘</div>
+            <div class="stat-number">2</div>
+            <div class="stat-label">Gaggawa</div>
+            <div class="stat-delta text-danger">⚠️ Nan da nan!</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:1.5rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+            <div style="font-weight:800;font-size:16px">Sabbin Umarnoni</div>
+            <button class="btn btn-outline-green btn-sm" onclick="showAdminPage('orders',null)">Duba Duka →</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table id="dashOrdersTable">
+              <thead><tr><th>#</th><th>Suna</th><th>Cylinder</th><th>Unguwa</th><th>Sabis</th><th>Farashi</th><th>Biyan</th><th>Hali</th><th>Aikata</th></tr></thead>
+              <tbody id="dashOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:1rem">📊 Siyarwa a Wannan Wata</div>
+            <div style="display:flex;flex-direction:column;gap:.75rem">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;font-weight:600">12.5kg</span><span style="font-size:13px;font-weight:700;color:var(--g)">58%</span></div>
+                <div style="background:var(--border);border-radius:10px;height:8px"><div style="background:var(--g);border-radius:10px;height:8px;width:58%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;font-weight:600">6kg</span><span style="font-size:13px;font-weight:700;color:var(--b)">30%</span></div>
+                <div style="background:var(--border);border-radius:10px;height:8px"><div style="background:var(--b);border-radius:10px;height:8px;width:30%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;font-weight:600">3kg</span><span style="font-size:13px;font-weight:700;color:var(--amber)">12%</span></div>
+                <div style="background:var(--border);border-radius:10px;height:8px"><div style="background:var(--amber);border-radius:10px;height:8px;width:12%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:1rem">🗺️ Siyarwa ta Unguwa</div>
+            <div style="display:flex;flex-direction:column;gap:.5rem">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">Hotoro</span><span class="badge badge-green">23 Umarni</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">Sabon Gari</span><span class="badge badge-blue">18 Umarni</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">Tarauni</span><span class="badge badge-amber">12 Umarni</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">Rijiyar Zaki</span><span class="badge badge-gray">9 Umarni</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ORDERS ── -->
+      <div id="adminOrders" class="admin-page" style="display:none">
+        <div class="page-header">
+          <div><h2>📋 Duk Umarnoni</h2><p>Duba da sarrafa duk umarnoni</p></div>
+          <button class="btn btn-green btn-sm" onclick="addDemoOrder()">➕ Sabon Umarni</button>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="orderSearch" placeholder="🔍 Nemo suna ko waya..." oninput="renderOrders()" style="max-width:220px"/>
+          <select id="orderStatus" onchange="renderOrders()">
+            <option value="">Duk Halaye</option>
+            <option value="pending">Ana Jira</option>
+            <option value="confirmed">An Tabbatar</option>
+            <option value="delivered">An Kai</option>
+            <option value="emergency">Gaggawa</option>
+          </select>
+          <select id="orderArea" onchange="renderOrders()">
+            <option value="">Duk Unguwanni</option>
+          </select>
+        </div>
+        <div class="card" style="overflow-x:auto">
+          <table>
+            <thead><tr><th>#</th><th>Suna / Waya</th><th>Cylinder</th><th>Unguwa</th><th>Sabis</th><th>Farashi</th><th>Biyan</th><th>Hali</th><th>Aikata</th></tr></thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── CUSTOMERS ── -->
+      <div id="adminCustomers" class="admin-page" style="display:none">
+        <div class="page-header">
+          <div><h2>👥 Abokan Cinikin</h2><p>Duk masu siyan gas namu</p></div>
+        </div>
+        <div class="filter-bar">
+          <input type="text" placeholder="🔍 Nemo abokin ciniki..." style="max-width:260px"/>
+        </div>
+        <div class="card" style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Suna</th><th>Waya</th><th>Unguwa</th><th>Yawan Umarni</th><th>Jimillar Kuɗi</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Musa Abubakar</strong></td><td>08012345678</td><td>Hotoro</td><td><strong>12</strong></td><td style="color:var(--g);font-weight:800">₦186,000</td><td><span class="badge badge-green">VIP</span></td><td><button class="btn btn-wa btn-sm" onclick="openWhatsApp()">💬</button></td></tr>
+              <tr><td><strong>Fatima Sule</strong></td><td>09087654321</td><td>Sabon Gari</td><td><strong>8</strong></td><td style="color:var(--g);font-weight:800">₦57,600</td><td><span class="badge badge-blue">Regular</span></td><td><button class="btn btn-wa btn-sm" onclick="openWhatsApp()">💬</button></td></tr>
+              <tr><td><strong>Ibrahim Dalhatu</strong></td><td>07065432109</td><td>Tarauni</td><td><strong>5</strong></td><td style="color:var(--g);font-weight:800">₦20,500</td><td><span class="badge badge-gray">New</span></td><td><button class="btn btn-wa btn-sm" onclick="openWhatsApp()">💬</button></td></tr>
+              <tr><td><strong>Aisha Garba</strong></td><td>08098765432</td><td>Rijiyar Zaki</td><td><strong>20</strong></td><td style="color:var(--g);font-weight:800">₦310,000</td><td><span class="badge badge-green">VIP</span></td><td><button class="btn btn-wa btn-sm" onclick="openWhatsApp()">💬</button></td></tr>
+              <tr><td><strong>Yusuf Bello</strong></td><td>08033214567</td><td>Gwagwarwa</td><td><strong>3</strong></td><td style="color:var(--g);font-weight:800">₦21,600</td><td><span class="badge badge-gray">New</span></td><td><button class="btn btn-wa btn-sm" onclick="openWhatsApp()">💬</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── PRICES ── -->
+      <div id="adminPrices" class="admin-page" style="display:none">
+        <div class="page-header">
+          <div><h2>💰 Saita Farashi</h2><p>Canza farashi — shafi zai sabunta kai tsaye</p></div>
+        </div>
+        <div class="grid2" style="margin-bottom:1.5rem">
+          <div class="price-editor-card">
+            <div style="font-weight:800;font-size:16px;margin-bottom:1rem">⚙️ Farashin Tushe</div>
+            <div class="form-group">
+              <label>Farashi (₦) a kowace kg</label>
+              <input type="number" id="adminPriceKg" value="1200" min="100" step="50" oninput="updatePricePreviews()"/>
+            </div>
+            <div class="form-group">
+              <label>Kuɗin届zon Gida (₦)</label>
+              <input type="number" id="adminDelivFee" value="500" min="0" step="50" oninput="updatePricePreviews()"/>
+            </div>
+            <div class="form-group">
+              <label>Fadan Farashi (misali: Farashin ya tashi)</label>
+              <input type="text" id="adminPriceNote" placeholder="Zaɓi — saƙo ga customers"/>
+            </div>
+            <button class="btn btn-green btn-full" onclick="savePrices()">💾 Ajiye & Sabunta Shafi</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:1rem">
+            <div class="price-preview">
+              <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">3kg Preview</div>
+              <div class="val text-green" id="adminPrev3">₦3,600</div>
+            </div>
+            <div class="price-preview">
+              <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">6kg Preview</div>
+              <div class="val text-blue" id="adminPrev6">₦7,200</div>
+            </div>
+            <div class="price-preview">
+              <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">12.5kg Preview</div>
+              <div class="val text-amber" id="adminPrev12">₦15,000</div>
+            </div>
+            <div class="price-preview">
+              <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Kuɗin届zon</div>
+              <div class="val text-danger" id="adminPrevDeliv">+₦500</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── AREAS ── -->
+      <div id="adminAreas" class="admin-page" style="display:none">
+        <div class="page-header">
+          <div><h2>📍 Unguwanni</h2><p>Sarrafa wuraren da muke aiki</p></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:1rem">Unguwanni masu aiki</div>
+            <div id="areasAdminList"></div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:1rem">➕ Ƙara Sabuwa</div>
+            <div class="form-group">
+              <label>Sunan Unguwa</label>
+              <input type="text" id="newAreaName" placeholder="Misali: Dorayi"/>
+            </div>
+            <div class="form-group">
+              <label>Kuɗin届zon (₦)</label>
+              <input type="number" id="newAreaFee" placeholder="500"/>
+            </div>
+            <button class="btn btn-green" onclick="addArea()">➕ Ƙara Unguwa</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── EMERGENCY ── -->
+      <div id="adminEmergency" class="admin-page" style="display:none">
+        <div class="page-header">
+          <div><h2>🆘 Umarnoni Gaggawa</h2><p>Wadannan suna bukatar kulawa nan da nan</p></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="card" style="border-left:4px solid var(--danger);background:#fff5f5">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem">
+              <div>
+                <div style="font-weight:800;font-size:16px;color:var(--danger)">🆘 Ibrahim Dalhatu — GAGGAWA!</div>
+                <div class="text-muted" style="font-size:13px;margin-top:.25rem">07065432109 • Tarauni • 3kg •届zon Gida</div>
+                <div style="font-size:12px;color:var(--danger);font-weight:700;margin-top:.25rem">⏰ An yi umarni minti 5 da suka wuce</div>
+              </div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                <a href="tel:07065432109" class="btn btn-green btn-sm">📞 Kira Yanzu</a>
+                <button class="btn btn-wa btn-sm" onclick="openWhatsApp()">💬 WhatsApp</button>
+                <button class="btn btn-blue btn-sm" onclick="this.closest('.card').style.opacity='.4'">✅ An Tabbatar</button>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="border-left:4px solid var(--danger);background:#fff5f5">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem">
+              <div>
+                <div style="font-weight:800;font-size:16px;color:var(--danger)">🆘 Hauwa Bashir — GAGGAWA!</div>
+                <div class="text-muted" style="font-size:13px;margin-top:.25rem">09098765432 • Hotoro • 12.5kg •届zon Gida</div>
+                <div style="font-size:12px;color:var(--danger);font-weight:700;margin-top:.25rem">⏰ An yi umarni minti 12 da suka wuce</div>
+              </div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                <a href="tel:09098765432" class="btn btn-green btn-sm">📞 Kira Yanzu</a>
+                <button class="btn btn-wa btn-sm" onclick="openWhatsApp()">💬 WhatsApp</button>
+                <button class="btn btn-blue btn-sm" onclick="this.closest('.card').style.opacity='.4'">✅ An Tabbatar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </div><!-- /admin-main -->
+</div><!-- /adminScreen -->
+
+<script>
+/* ══════════════════════════
+   GLOBAL STATE
+══════════════════════════ */
+const ADMIN_USER='admin', ADMIN_PASS='gasKano2024!';
+let pricePerKg=1200, delivFee=500;
+
+let areas=['Hotoro','Sabon Gari','Tarauni','Rijiyar Zaki','Gwagwarwa','Yankaba'];
+
+let orders=[
+  {id:'#001',name:'Musa Abubakar',phone:'08012345678',area:'Hotoro',size:'12.5',service:'delivery',payment:'Pay on Delivery',status:'pending',time:'Yanzu'},
+  {id:'#002',name:'Fatima Sule',phone:'09087654321',area:'Sabon Gari',size:'6',service:'pickup',payment:'Banki',status:'confirmed',time:'5 min'},
+  {id:'#003',name:'Ibrahim Dalhatu',phone:'07065432109',area:'Tarauni',size:'3',service:'delivery',payment:'Paystack',status:'emergency',time:'2 min'},
+  {id:'#004',name:'Aisha Garba',phone:'08098765432',area:'Rijiyar Zaki',size:'12.5',service:'delivery',payment:'Pay on Delivery',status:'delivered',time:'Jiya'},
+  {id:'#005',name:'Yusuf Bello',phone:'08033214567',area:'Gwagwarwa',size:'6',service:'pickup',payment:'Paystack',status:'delivered',time:'Jiya'},
+];
+
+let orderCounter=6;
+
+/* ══════════════════════════
+   SCREEN SWITCHING
+══════════════════════════ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active');
+    s.style.display='none';
+  });
+  const s=document.getElementById(id);
+  s.style.display='flex';
+  s.classList.add('active');
+  if(id==='adminScreen'){renderOrders();renderAreasAdmin();renderDashOrders();}
+}
+
+/* ══════════════════════════
+   AUTH
+══════════════════════════ */
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  if(u===ADMIN_USER&&p===ADMIN_PASS){
+    document.getElementById('errMsg').style.display='none';
+    showScreen('adminScreen');
+  }else{
+    document.getElementById('errMsg').style.display='block';
+  }
+}
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('loginUser').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('loginPass').focus();});
+
+function doLogout(){
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  showScreen('loginScreen');
+}
+
+/* ══════════════════════════
+   SITE PAGES
+══════════════════════════ */
+function showSitePage(id,btn){
+  document.querySelectorAll('.site-page').forEach(p=>p.style.display='none');
+  const el=document.getElementById('s'+id.charAt(0).toUpperCase()+id.slice(1));
+  if(el)el.style.display='block';
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  populateLocationDropdown();
+  calcBookingPrice();
+}
+
+/* ══════════════════════════
+   ADMIN PAGES
+══════════════════════════ */
+function showAdminPage(id,btn){
+  document.querySelectorAll('.admin-page').forEach(p=>{p.style.display='none';p.classList.remove('active');});
+  const el=document.getElementById('admin'+id.charAt(0).toUpperCase()+id.slice(1));
+  if(el){el.style.display='block';el.classList.add('active');}
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const map={dashboard:'Dashboard',orders:'Umarnoni',customers:'Abokan Cinikin',prices:'Saita Farashi',areas:'Unguwanni',emergency:'🆘 Gaggawa'};
+  document.getElementById('adminPageTitle').textContent=map[id]||id;
+  if(id==='orders')renderOrders();
+  if(id==='areas')renderAreasAdmin();
+}
+
+/* ══════════════════════════
+   PRICE LOGIC
+══════════════════════════ */
+function calcPrice(sizeKg,service){
+  const base=parseFloat(sizeKg)*pricePerKg;
+  const del=service==='delivery'?delivFee:0;
+  return{base,del,total:base+del};
+}
+
+function calcBookingPrice(){
+  const sz=document.getElementById('bSize')?.value||'12.5';
+  const svc=document.getElementById('bService')?.value||'delivery';
+  const{base,del,total}=calcPrice(sz,svc);
+  const totalEl=document.getElementById('bTotal');
+  const breakEl=document.getElementById('bBreak');
+  if(totalEl)totalEl.textContent='₦'+total.toLocaleString();
+  if(breakEl)breakEl.textContent=`${sz}kg × ₦${pricePerKg.toLocaleString()} = ₦${base.toLocaleString()}${del>0?' + ₦'+del.toLocaleString()+'届zon':''}`;
+}
+
+function updatePricePreviews(){
+  const kg=parseFloat(document.getElementById('adminPriceKg')?.value)||1200;
+  const df=parseFloat(document.getElementById('adminDelivFee')?.value)||500;
+  const set=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val;};
+  set('adminPrev3','₦'+(3*kg).toLocaleString());
+  set('adminPrev6','₦'+(6*kg).toLocaleString());
+  set('adminPrev12','₦'+(12.5*kg).toLocaleString());
+  set('adminPrevDeliv','+₦'+df.toLocaleString());
+}
+
+function savePrices(){
+  pricePerKg=parseFloat(document.getElementById('adminPriceKg').value)||1200;
+  delivFee=parseFloat(document.getElementById('adminDelivFee').value)||500;
+  const upd=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val;};
+  upd('homeP3','₦'+(3*pricePerKg).toLocaleString());
+  upd('homeP6','₦'+(6*pricePerKg).toLocaleString());
+  upd('homeP12','₦'+(12.5*pricePerKg).toLocaleString());
+  upd('pP3','₦'+(3*pricePerKg).toLocaleString());
+  upd('pP6','₦'+(6*pricePerKg).toLocaleString());
+  upd('pP12','₦'+(12.5*pricePerKg).toLocaleString());
+  upd('pPer3','₦'+pricePerKg.toLocaleString()+'/kg');
+  upd('pPer6','₦'+pricePerKg.toLocaleString()+'/kg');
+  upd('pPer12','₦'+pricePerKg.toLocaleString()+'/kg');
+  upd('pDelivFee','+ ₦'+delivFee.toLocaleString());
+  calcBookingPrice();
+  alert('✅ An ajiye farashi! Shafi ya sabunta.');
+}
+
+/* ══════════════════════════
+   ORDERS
+══════════════════════════ */
+function statusBadge(s){
+  const map={pending:'<span class="badge badge-amber">⏳ Ana Jira</span>',confirmed:'<span class="badge badge-green">✅ An Tabbatar</span>',delivered:'<span class="badge badge-blue">📦 An Kai</span>',emergency:'<span class="badge badge-red">🆘 Gaggawa</span>'};
+  return map[s]||'<span class="badge badge-gray">'+s+'</span>';
+}
+
+function orderPrice(o){
+  const{total}=calcPrice(o.size,o.service);
+  return'₦'+total.toLocaleString();
+}
+
+function renderOrders(){
+  const search=(document.getElementById('orderSearch')?.value||'').toLowerCase();
+  const statusF=document.getElementById('orderStatus')?.value||'';
+  const areaF=document.getElementById('orderArea')?.value||'';
+  const body=document.getElementById('ordersTableBody');
+  if(!body)return;
+  const filtered=orders.filter(o=>{
+    const matchS=!search||(o.name.toLowerCase().includes(search)||o.phone.includes(search));
+    const matchSt=!statusF||o.status===statusF;
+    const matchA=!areaF||o.area===areaF;
+    return matchS&&matchSt&&matchA;
+  });
+  body.innerHTML=filtered.map(o=>`
+    <tr>
+      <td style="color:var(--muted);font-weight:700">${o.id}</td>
+      <td><strong>${o.name}</strong><br/><small style="color:var(--muted)">${o.phone}</small></td>
+      <td><strong>${o.size}kg</strong></td>
+      <td>${o.area}</td>
+      <td style="font-size:12px">${o.service==='delivery'?'🚛 届zon':'🏪 Station'}</td>
+      <td style="color:var(--g);font-weight:800">${orderPrice(o)}</td>
+      <td style="font-size:12px">${o.payment}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td>
+        <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+          ${o.status==='pending'||o.status==='emergency'?`<button class="btn btn-green btn-sm" onclick="confirmOrder('${o.id}')">✅</button>`:''}
+          <button class="btn btn-wa btn-sm" onclick="openWhatsApp()">💬</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  // populate area filter
+  const areaSelect=document.getElementById('orderArea');
+  if(areaSelect&&areaSelect.options.length===1){
+    areas.forEach(a=>{const op=document.createElement('option');op.value=a;op.textContent=a;areaSelect.appendChild(op);});
+  }
+}
+
+function renderDashOrders(){
+  const body=document.getElementById('dashOrdersBody');
+  if(!body)return;
+  const top=orders.slice(0,4);
+  body.innerHTML=top.map(o=>`
+    <tr>
+      <td style="color:var(--muted);font-weight:700">${o.id}</td>
+      <td><strong>${o.name}</strong><br/><small style="color:var(--muted)">${o.phone}</small></td>
+      <td>${o.size}kg</td>
+      <td>${o.area}</td>
+      <td style="font-size:12px">${o.service==='delivery'?'🚛 届zon':'🏪 Station'}</td>
+      <td style="color:var(--g);font-weight:700">${orderPrice(o)}</td>
+      <td style="font-size:12px">${o.payment}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td>${o.status==='pending'||o.status==='emergency'?`<button class="btn btn-green btn-sm" onclick="confirmOrder('${o.id}')">✅ Tabbatar</button>`:''}</td>
+    </tr>
+  `).join('');
+}
+
+function confirmOrder(id){
+  const o=orders.find(x=>x.id===id);
+  if(o){o.status='confirmed';updatePendingCount();renderOrders();renderDashOrders();}
+}
+
+function updatePendingCount(){
+  const n=orders.filter(o=>o.status==='pending'||o.status==='emergency').length;
+  const el=document.getElementById('pendingBadge');if(el)el.textContent=n;
+  const el2=document.getElementById('pendingCount');if(el2)el2.textContent=orders.filter(o=>o.status==='pending').length;
+}
+
+function addDemoOrder(){
+  const names=['Aminu Kano','Zainab Yusuf','Sani Dantata','Binta Mohammed'];
+  const n=names[Math.floor(Math.random()*names.length)];
+  const a=areas[Math.floor(Math.random()*areas.length)];
+  const sz=['3','6','12.5'][Math.floor(Math.random()*3)];
+  orders.unshift({id:'#00'+orderCounter++,name:n,phone:'080'+Math.floor(10000000+Math.random()*90000000),area:a,size:sz,service:Math.random()>.5?'delivery':'pickup',payment:'Pay on Delivery',status:'pending',time:'Yanzu'});
+  updatePendingCount();
+  renderOrders();
+  renderDashOrders();
+  alert('✅ An ƙara umarni sabon!\n\nCustomer: '+n+'\nUnguwa: '+a+'\nCylinder: '+sz+'kg');
+}
+
+/* ══════════════════════════
+   AREAS
+══════════════════════════ */
+function renderAreasAdmin(){
+  const c=document.getElementById('areasAdminList');
+  if(!c)return;
+  c.innerHTML=areas.map((a,i)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px"><span>📍</span><strong>${a}</strong></div>
+      <button onclick="removeArea(${i})" class="btn btn-sm" style="background:#fee2e2;color:var(--danger);border:none">🗑️ Cire</button>
+    </div>
+  `).join('');
+  updateAreaDisplay();
+}
+
+function addArea(){
+  const name=document.getElementById('newAreaName')?.value.trim();
+  if(!name){alert('Shigar da sunan unguwa!');return;}
+  if(areas.includes(name)){alert('Wannan unguwa tana cikin jerin!');return;}
+  areas.push(name);
+  document.getElementById('newAreaName').value='';
+  document.getElementById('newAreaFee').value='';
+  renderAreasAdmin();
+  populateLocationDropdown();
+  alert('✅ An ƙara "'+name+'" cikin jerin unguwanni!');
+}
+
+function removeArea(i){
+  if(confirm('Ka so ka cire "'+areas[i]+'" daga jerin?')){
+    areas.splice(i,1);
+    renderAreasAdmin();
+    populateLocationDropdown();
+  }
+}
+
+function updateAreaDisplay(){
+  const d=document.getElementById('areasDisplay');
+  if(d)d.innerHTML=areas.map(a=>`<span class="area-pill">📍 ${a}</span>`).join('');
+}
+
+function populateLocationDropdown(){
+  const sel=document.getElementById('bLocation');
+  if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">-- Zaɓa Unguwa --</option>'+areas.map(a=>`<option${a===cur?' selected':''}>${a}</option>`).join('');
+}
+
+/* ══════════════════════════
+   BOOKING SUBMIT
+══════════════════════════ */
+function submitOrder(){
+  const n=document.getElementById('bName')?.value.trim();
+  const p=document.getElementById('bPhone')?.value.trim();
+  const l=document.getElementById('bLocation')?.value;
+  const sz=document.getElementById('bSize')?.value||'12.5';
+  const svc=document.getElementById('bService')?.value||'delivery';
+  const pay=document.getElementById('bPayment')?.value||'Pay on Delivery';
+  if(!n||!p||!l){alert('⚠️ Da fatan a cika duk filayen da ake bukatar!');return;}
+  const{total}=calcPrice(sz,svc);
+  const id='#00'+orderCounter++;
+  orders.unshift({id,name:n,phone:p,area:l,size:sz,service:svc,payment:pay,status:'pending',time:'Yanzu'});
+  updatePendingCount();
+  document.getElementById('bName').value='';
+  document.getElementById('bPhone').value='';
+  document.getElementById('bLocation').value='';
+  document.getElementById('bAddress').value='';
+  alert(`✅ An karbi umarninka!\n\nID: ${id}\nSuna: ${n}\nCylinder: ${sz}kg\nUnguwa: ${l}\nJimla: ₦${total.toLocaleString()}\n\nZa mu kira ${p} cikin minti 15.`);
+}
+
+/* ══════════════════════════
+   WHATSAPP
+══════════════════════════ */
+function openWhatsApp(){
+  const sz=document.getElementById('bSize')?.value||'12.5';
+  const loc=document.getElementById('bLocation')?.value||'Hotoro';
+  const msg=encodeURIComponent(`Salama! Ina son cika gas.\n\nCylinder: ${sz}kg\nWurina: ${loc}, Kano\nFarashi: ₦${calcPrice(sz,'delivery').total.toLocaleString()}\n\nDa fatan a tabbatar da umarnina. Na gano ku ta shafin GasKano.`);
+  window.open('https://wa.me/2348012345678?text='+msg,'_blank');
+}
+
+/* ══════════════════════════
+   INIT
+══════════════════════════ */
+window.addEventListener('load',()=>{
+  populateLocationDropdown();
+  calcBookingPrice();
+  updatePendingCount();
+});
+</script>
+</body>
+</html>
